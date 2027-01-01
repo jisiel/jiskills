@@ -79,9 +79,9 @@ def check(root):
             if not fields.get("description"):
                 errors.append(f"Skill description is missing: {skill_name}")
         shipped.extend(path for path in skill_dir.rglob("*") if path.is_file())
-    reference_dir = root / "references"
-    if reference_dir.is_dir():
-        shipped.extend(path for path in reference_dir.rglob("*") if path.is_file())
+    for folder in ("references", "docs"):
+        if (root / folder).is_dir():
+            shipped.extend(path for path in (root / folder).rglob("*") if path.is_file())
     readme = root / "README.md"
     if readme.is_file():
         shipped.append(readme)

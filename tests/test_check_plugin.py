@@ -18,7 +18,7 @@ class PluginCheckTests(unittest.TestCase):
         self.root.mkdir()
         for name in ("plugin.json", "README.md", "LICENSE"):
             shutil.copy2(ROOT / name, self.root / name)
-        for name in (".claude-plugin", "skills", "references"):
+        for name in (".claude-plugin", "skills", "references", "docs"):
             shutil.copytree(ROOT / name, self.root / name, ignore=shutil.ignore_patterns("__pycache__"))
         (self.root / "tests").mkdir()
         for name in ("behavior-cases.md", "trial-history.md"):
@@ -110,6 +110,13 @@ class PluginCheckTests(unittest.TestCase):
 
     def test_missing_shared_communication_fails(self):
         (self.root / "references" / "communication.md").unlink()
+        result = self.run_check()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Missing or external local reference", result.stderr)
+
+    def test_broken_link_in_docs_fails(self):
+        path = self.root / "docs" / "clients.md"
+        path.write_text(path.read_text(encoding="utf-8") + "\n[Missing](missing.md)\n", encoding="utf-8")
         result = self.run_check()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Missing or external local reference", result.stderr)
