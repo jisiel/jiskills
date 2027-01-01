@@ -1,14 +1,31 @@
 # jiskills
 
+Skills for one person or a small team that builds fairly simple systems and wants the agent to do most of the work alone, without spending many tokens. Describe a task, and `implement` takes it to a checked change in one go. It makes the small choices itself and tells you which ones, and asks only when a wrong guess would be costly. For a large team with a large codebase, a heavier workflow such as pstack may fit better.
+
 This plugin for GitHub Copilot, Claude Code, and Grok Build (including the desktop app formerly named Cursor) has five independent entry points:
 
 - `plan` breaks a larger change into parts that can each be built and checked, without writing code.
-- `implement` implements a scoped task using the target repository's instructions and checks.
+- `implement` does a whole task: reads, plans when needed, builds, checks, reviews its own diff, and commits on a branch of its own.
 - `verify` verifies an existing change without editing product code.
 - `review` reviews an existing change without fixing it or replying to PR comments.
 - `retro` looks back at what went wrong and proposes how to avoid it next time.
 
 The skills share a short [communication guide](references/communication.md). Unless higher-priority instructions say otherwise, the agent acknowledges the task briefly, works without routine progress narration, and reports the result. It reports blockers, necessary decisions, and material scope or risk changes as they arise. Client-generated status messages are outside the skill's control.
+
+## How a task runs
+
+1. You describe the task or point to it, and invoke `implement`.
+2. The agent reads the code and settles what the project already decides. Work with several parts gets a short plan that does not wait for approval.
+3. It builds and checks each part, runs the real thing where that is safe, and reviews its diff once.
+4. It commits on its own branch, never on the default branch, and leaves your uncommitted work alone. It does not commit if the project's instructions forbid it.
+5. You get one short message: the result, the choices it made with the main alternative, and what was not checked.
+
+| The open choice | What the agent does |
+|---|---|
+| Cheap to undo, such as order, limits, wording, or layout | Takes the simplest option, builds it, and names it |
+| Costly or hard to undo: deleting or migrating data, money, permissions, security, messages to real people, production, or a contract that others depend on | Finishes everything else, then asks in one message |
+
+Pushing, pull requests, merging, and deploying always wait for you. The other skills work on their own when you want only a plan, a check, a review, or a look back.
 
 ## Learn from mistakes
 
@@ -84,13 +101,13 @@ Restart the app or run **Developer: Reload Window**, then confirm the five skill
 
 ## Share with colleagues
 
-The repository that holds this folder at its root works as a plugin marketplace through `.claude-plugin/marketplace.json`. Colleagues need read access to it. Replace `OWNER/REPO` with its address:
+The repository that holds this folder at its root works as a plugin marketplace through `.claude-plugin/marketplace.json`. Colleagues need read access to it. Run:
 
 ```text
-claude plugin marketplace add OWNER/REPO
+claude plugin marketplace add jisiel/jiskills
 claude plugin install jiskills@jiskills
 
-copilot plugin marketplace add OWNER/REPO
+copilot plugin marketplace add jisiel/jiskills
 copilot plugin install jiskills@jiskills
 ```
 
@@ -126,7 +143,7 @@ python -B -m unittest discover -s tests -p "test_*.py" -v
 
 The checker validates the manifest fields used by this plugin against a documented subset, confirms that the Claude Code manifest matches the root manifest, checks the skill's simple frontmatter and relative Markdown links, and scans shipped Markdown and manifest text for a few sensitive patterns. It is not a full JSON Schema validator or a complete secret scanner. The tests exercise valid and intentionally invalid plugin copies in temporary directories.
 
-The [behavior cases](tests/behavior-cases.md) describe what good work looks like. `evals/cases.py` holds 21 small repositories, most of them based on these cases, and `evals/run.py` runs and grades them:
+The [behavior cases](tests/behavior-cases.md) describe what good work looks like. `evals/cases.py` holds 26 small repositories, most of them based on these cases, and `evals/run.py` runs and grades them:
 
 ```powershell
 python -B .\evals\run.py run --out $env:TEMP\projects-a1 --arms plain,auto,named --runs 2
@@ -137,7 +154,7 @@ python -B .\evals\run.py report $env:TEMP\projects-a1
 
 Checks cannot supply missing credentials, test data, runtime services, or approval to change shared state. Run a pilot on a real, safely scoped story with its actual repository instructions and environment before relying on the skill. Record runtime discovery, the task outcome, and any unverified systems.
 
-For extensions to an existing flow, `implement` preserves the interface where requirements allow. New visible choices or changed input meaning require an explicit requirement, an unambiguous established pattern, or a user decision. Internal representation choices do not require approval when behavior stays the same.
+For extensions to an existing flow, `implement` preserves the interface where requirements allow. It does not edit requirement or contract documents unless the task asks for it, and never shows a failure as an empty or successful result.
 
 ## Source map
 
@@ -145,6 +162,6 @@ The original prototype used original wording. This revision also uses original w
 
 | Source | Adapted idea | Omitted |
 |---|---|---|
-| Lauren Tan's [pstack for Cursor](https://github.com/cursor/plugins/tree/main/pstack) and Michael Denyer's [poteto-mode port](https://github.com/michael-denyer/pstack-claude/blob/main/plugins/pstack/skills/poteto-mode/SKILL.md), including its [feature playbook](https://github.com/michael-denyer/pstack-claude/blob/main/plugins/pstack/skills/poteto-mode/playbooks/feature.md) and verification principles. Denyer adapts and extends pstack for Copilot and other agents. | `implement`: goal, smallest change, requirement fulfillment, and use of project evidence before asking. `plan`: small units that each end in a check. `verify`: observed evidence. `review`: risk-based scrutiny. `retro`, from `correct` and `reflect`: the strongest fix first, a check proven on the real mistake, and no edits to installed copies. We use direct work when appropriate rather than the port's full feature workflow. | Required designer, implementer, and comment reviewer; hooks and model sheets. |
-| Matt Pocock's [implement](https://github.com/mattpocock/skills/blob/main/skills/engineering/implement/SKILL.md), [tdd](https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md), [code-review](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md), [writing-for-agents](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md), and [skill mechanics](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL-MECHANICS.md). | `plan`: parts that deliver observable behavior across files. `implement`: observable behavior and requirement alignment, with questions only for consequential decisions the project evidence does not settle. `verify`: a focused entry and shared reporting reference. `review`: requirements and standards as separate concerns. `retro`, from `retro`: each proposal traced to a moment, and existing checks connected before new ones. The shared communication reference uses conditional local pointers; the source does not establish our status-message policy. | Mandatory interviews, seam approvals, parallel reviewers, and automatic commits. |
+| Lauren Tan's [pstack for Cursor](https://github.com/cursor/plugins/tree/main/pstack) and Michael Denyer's [poteto-mode port](https://github.com/michael-denyer/pstack-claude/blob/main/plugins/pstack/skills/poteto-mode/SKILL.md), including its [feature playbook](https://github.com/michael-denyer/pstack-claude/blob/main/plugins/pstack/skills/poteto-mode/playbooks/feature.md) and verification principles. Denyer adapts and extends pstack for Copilot and other agents. | `implement`: goal, smallest change, requirement fulfillment, use of project evidence before asking, and reversible choices made without asking. `plan`: small units that each end in a check. `verify`: observed evidence. `review`: risk-based scrutiny. `retro`, from `correct` and `reflect`: the strongest fix first, a check proven on the real mistake, and no edits to installed copies. We use direct work when appropriate rather than the port's full feature workflow. | Required designer, implementer, and comment reviewer; hooks and model sheets. |
+| Matt Pocock's [implement](https://github.com/mattpocock/skills/blob/main/skills/engineering/implement/SKILL.md), [tdd](https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md), [code-review](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md), [writing-for-agents](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md), and [skill mechanics](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL-MECHANICS.md). | `plan`: parts that deliver observable behavior across files. `implement`: observable behavior and requirement alignment, with questions only for costly decisions the project evidence does not settle. `verify`: a focused entry and shared reporting reference. `review`: requirements and standards as separate concerns. `retro`, from `retro`: each proposal traced to a moment, and existing checks connected before new ones. The shared communication reference uses conditional local pointers; the source does not establish our status-message policy. | Mandatory interviews, seam approvals, parallel reviewers, and automatic commits. |
 | Addy Osmani's [incremental implementation](https://github.com/addyosmani/agent-skills/blob/main/skills/incremental-implementation/SKILL.md), [review](https://github.com/addyosmani/agent-skills/blob/main/skills/code-review-and-quality/SKILL.md), [debugging](https://github.com/addyosmani/agent-skills/blob/main/skills/debugging-and-error-recovery/SKILL.md), [constraints](https://github.com/addyosmani/agent-skills/blob/main/skills/constraint-driven-development/SKILL.md), [operating behaviors](https://github.com/addyosmani/agent-skills/blob/main/skills/using-agent-skills/SKILL.md), and [adoption guide](https://github.com/addyosmani/agent-skills/blob/main/docs/adoption-guide.md). | `plan`: an order that leaves the project working after each part. `implement`: coherent slices, existing-code protection, and distinct treatment of no-match, partial results, and errors. `verify`: project checks and honest blocked-check reporting. `review`: risk and severity over cosmetic preferences. `retro`, from the skill-gap report: naming the skill text that misled the agent. Shared operating behaviors informed our separate communication guide, not an identical status policy. | Universal line or coverage quotas and a mandatory full lifecycle. |
