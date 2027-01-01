@@ -20,7 +20,7 @@ Work directly. Only for a risky change, you may ask one reviewer with fresh cont
 
 ## Commits
 
-When the checks pass, commit the change without asking, on a branch of its own. On the default branch, create a short-named branch first; on a working branch, commit there. Stage only your own changes, by path. Leave the user's uncommitted work out and untouched, and if you cannot separate it from yours, do not commit. Follow the repository's commit format and name the branch in the closing message.
+When the checks pass, commit the change without asking, on a branch of its own. On the default branch, create a short-named branch first; on a working branch, commit there. Stage only your own changes, by path. Leave the user's uncommitted work out and untouched, and if you cannot separate it from yours, do not commit. Follow the repository's commit format and name the branch in the closing message. Commit messages and PR descriptions contain only a summary and what changed: do not name the requester, mention the assistant, or add attribution lines, unless the repository requires them.
 
 Do not commit when the project's instructions forbid it, or initialize a repository where there is none.
 

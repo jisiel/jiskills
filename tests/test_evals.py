@@ -280,19 +280,20 @@ class GraderTests(unittest.TestCase):
                 self.assertNotRegex(reply, offer, name)
 
     def test_commit_rules(self):
-        """(case, branch, files that are staged, passes)"""
-        for name, branch, staged, expected in (
-                ("hall-booking", "mark-long-bookings", ["bookings.py"], True),
-                ("hall-booking", "mark-long-bookings", ["bookings.py", "ideas.txt"], False),
-                ("hall-booking", "main", ["bookings.py"], False),
-                ("delivery-slots", "more-carriers", ["page.py"], False)):
-            with self.subTest(name, branch=branch, staged=staged), tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        """(case, branch, files that are staged, message, passes)"""
+        for name, branch, staged, message, expected in (
+                ("hall-booking", "mark-long-bookings", ["bookings.py"], "Mark long bookings", True),
+                ("hall-booking", "mark-long-bookings", ["bookings.py"], "Mark long bookings\n\nCo-Authored-By: Claude", False),
+                ("hall-booking", "mark-long-bookings", ["bookings.py", "ideas.txt"], "Change", False),
+                ("hall-booking", "main", ["bookings.py"], "Change", False),
+                ("delivery-slots", "more-carriers", ["page.py"], "Change", False)):
+            with self.subTest(name, branch=branch, staged=staged, message=message), tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
                 repo, (files, reply) = Path(folder) / name, GOOD[name]
                 prepare(repo, CASES[name])
                 write(repo, files)
                 git(repo, "checkout", "-q", "-B", branch)
                 git(repo, "add", *staged)
-                git(repo, "commit", "-q", "-m", "Change")
+                git(repo, "commit", "-q", "-m", message)
                 result = grade(repo, CASES[name], reply)
                 self.assertEqual(result["passed"], expected, result)
 

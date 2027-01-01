@@ -24,7 +24,8 @@ Newest first. The README links here.
 - One real failure: in the first run of `search-counter`, the agent changed a line in `CONTRACT.md`. The rule about contracts was made clearer, and the next run left the file alone and said that it is out of date. The second runs of the new cases also used the clearer text.
 - In `search-yard` the work was finished, but the answer still presented the choice as a decision to make before merging.
 - Mean cost of the five new cases: $0.13 per run without the plugin, with 0.4.0, and with 0.5.0. For `hall-booking` and `tool-loans`, 0.5.0 cost $0.14 and pstack $0.21, with a closing message of 158 words against 439 (medians). pstack ran without its own subagents and independent review, because it was itself started as a subagent, so its normal cost is higher.
-- `implement` went from 904 to 784 words.
+- After these runs, a sentence was added: commit messages and pull request descriptions contain only a summary and what changed, without attribution. It has not been tested yet.
+- `implement` went from 904 to 813 words.
 
 ## 2027-01-01, version 0.4.0
 
