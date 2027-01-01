@@ -1,0 +1,12 @@
+{
+  "name": "jiskills",
+  "description": "Focused skills to plan, implement, verify, and review software changes, and to learn from mistakes.",
+  "owner": { "name": "jiskills" },
+  "plugins": [
+    {
+      "name": "jiskills",
+      "source": "./",
+      "description": "Focused skills to plan, implement, verify, and review software changes, and to learn from mistakes."
+    }
+  ]
+}
