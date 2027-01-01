@@ -1,27 +1,12 @@
-# Change and test the skills
+# Testing the skills
 
-## Change a skill
+The [README](../README.md#develop-jiskills) describes how to change a skill and run the quick checks. This page covers what those checks look at, how to test an agent's behavior, and how to read the results.
 
-1. Edit the skill in this repository. An installed skill is a copy that the next update overwrites.
-2. Add a case to `evals/cases.py` that fails with the old text.
-3. Change the text, and run the checks below.
-4. Raise `version` in `plugin.json` and `.claude-plugin/plugin.json`. Claude Code keeps people on the version they have until this number changes.
-5. Write down what you tested in the [test results](../tests/trial-history.md).
+## What the quick checks cover
 
-The `retro` skill can suggest the new wording and a test case when a skill has caused a mistake.
+`check_plugin.py` checks the manifests, the skill headers, and the links between files. It also looks for a few kinds of secrets and internal paths, but it does not replace a real secret scanner. The unit tests cover that checker and the grading of the cases below. Neither starts a model.
 
-Keep the two manifests identical, except that only `plugin.json` has `$schema`.
-
-## Run the checks
-
-You need Python 3.9 or later. Run these in the plugin folder:
-
-```powershell
-python -B .\scripts\check_plugin.py
-python -B -m unittest discover -s tests -p "test_*.py" -v
-```
-
-The first command checks the manifests, the skill headers, and the links between files. It also looks for a few kinds of secrets and internal paths, but it does not replace a real secret scanner. The second command tests that checker and the grading of the cases below. Neither starts a model.
+Keep `plugin.json` and `.claude-plugin/plugin.json` identical, except that only the first has `$schema`. The checker stops you if they differ.
 
 ## Test how an agent behaves
 
@@ -45,6 +30,9 @@ To run the sessions another way, use `run.py prepare` to create the projects and
 ## Read the results
 
 - Read the answers as well as the score. The checks of the answers are simple text patterns. In the two planning cases, they show only that each topic is mentioned.
+- Write the case and its pass rule before you change the skill. If a rule has to change later, say so in the test results, because older scores can no longer be compared.
+- Run each case at least twice. One run can pass or fail by chance.
 - Compare two runs only if they used the same model, task, starting files, permissions, and rules for passing.
 - Other plugins can affect a run. Check which skills and instructions the session has loaded.
 - The cases are small. Before you rely on a changed skill, try it on a real but harmless task.
+- Write down what you tested in the [test results](../tests/trial-history.md), including what failed.

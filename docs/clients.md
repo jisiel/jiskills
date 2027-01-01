@@ -1,6 +1,6 @@
 # Other clients and local trials
 
-To install from GitHub in Claude Code or Copilot CLI, follow the [README](../README.md#install). That was tested with version 0.4.0 on January 1, 2027. This page covers the other clients, and how to try a local copy without installing it.
+To install from GitHub in Copilot or Claude Code, follow the [README](../README.md#1-install). That was tested in Copilot CLI and Claude Code with version 0.4.0 on January 1, 2027. This page covers the other clients, and how to try a local copy without installing it.
 
 ## Which file each client reads
 
@@ -39,10 +39,6 @@ copilot --plugin-dir .
 ```
 
 Run `/skills list` in the session and look for the five skills from `jiskills`. Then open your project and run `copilot --plugin-dir` followed by the full path to the plugin folder. After changing a plugin file, restart the CLI.
-
-## Copilot app
-
-The app can [add a marketplace and install its plugins](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app) under **Customize**. This repository is a marketplace, but we have not tested it in the app.
 
 ## Grok Build
 

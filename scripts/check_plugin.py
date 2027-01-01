@@ -82,6 +82,8 @@ def check(root):
     for folder in ("references", "docs"):
         if (root / folder).is_dir():
             shipped.extend(path for path in (root / folder).rglob("*") if path.is_file())
+    if (root / "AGENTS.md").is_file():
+        shipped.append(root / "AGENTS.md")
     readme = root / "README.md"
     if readme.is_file():
         shipped.append(readme)

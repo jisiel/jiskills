@@ -16,7 +16,7 @@ class PluginCheckTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name) / "plugin"
         self.root.mkdir()
-        for name in ("plugin.json", "README.md", "LICENSE"):
+        for name in ("plugin.json", "README.md", "AGENTS.md", "LICENSE"):
             shutil.copy2(ROOT / name, self.root / name)
         for name in (".claude-plugin", "skills", "references", "docs"):
             shutil.copytree(ROOT / name, self.root / name, ignore=shutil.ignore_patterns("__pycache__"))
@@ -114,12 +114,16 @@ class PluginCheckTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Missing or external local reference", result.stderr)
 
-    def test_broken_link_in_docs_fails(self):
-        path = self.root / "docs" / "clients.md"
-        path.write_text(path.read_text(encoding="utf-8") + "\n[Missing](missing.md)\n", encoding="utf-8")
-        result = self.run_check()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Missing or external local reference", result.stderr)
+    def test_broken_link_outside_the_skills_fails(self):
+        for name in ("docs/clients.md", "AGENTS.md"):
+            with self.subTest(name):
+                path = self.root / name
+                original = path.read_text(encoding="utf-8")
+                path.write_text(original + "\n[Missing](missing.md)\n", encoding="utf-8")
+                result = self.run_check()
+                path.write_text(original, encoding="utf-8")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Missing or external local reference", result.stderr)
 
     def test_internal_path_fails_without_echoing_it(self):
         path = self.root / "README.md"
