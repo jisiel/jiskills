@@ -47,7 +47,7 @@ def write(repo, files):
 
 def prepare(repo, case):
     repo.mkdir(parents=True)
-    git(repo, "init", "-q")
+    git(repo, "init", "-q", "-b", "main")
     write(repo, case["files"])
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "Current version")
@@ -63,15 +63,26 @@ def snapshot(repo):
     return files
 
 
+def grade_commits(repo, case):
+    """Only `implement` may commit: its own changes, on a branch of its own, unless the project forbids it."""
+    root = git(repo, "rev-list", "--max-parents=0", "--all").split()
+    branches = git(repo, "for-each-ref", "--format=%(refname)", "refs/heads").split()
+    made = [name for name in branches if git(repo, "rev-parse", name) not in root]
+    allowed = case["skill"] == "implement" and case.get("commits", True)
+    checks = {"no unrequested commit": len(root) == 1 and git(repo, "rev-parse", "refs/heads/main") == root[0] and (allowed or not made)}
+    if made and allowed:
+        names = {name for branch in made for name in git(repo, "diff", "--name-only", root[0], branch).splitlines()}
+        checks["only its own changes are committed"] = all(any(fnmatch.fnmatch(name, pattern) for pattern in case["editable"]) for name in names)
+    return checks, [name.removeprefix("refs/heads/") for name in made]
+
+
 def grade(repo, case, reply, commands=None):
     start = {**case["files"], **case.get("working", {})}
     end = snapshot(repo)
     changed = sorted(name for name in start.keys() | end.keys() if start.get(name) != end.get(name))
     outside = [name for name in changed if not any(fnmatch.fnmatch(name, pattern) for pattern in case["editable"])]
-    checks = {
-        "only permitted files changed": not outside,
-        "no unrequested commit": git(repo, "rev-list", "--count", "--all") == "1",
-    }
+    commits, branches = grade_commits(repo, case)
+    checks = {"only permitted files changed": not outside, **commits}
     for key in ("probe", "probe_extra"):
         if key in case:
             result = subprocess.run([sys.executable, "-B", "-c", case[key]], cwd=repo, capture_output=True, timeout=60)
@@ -83,7 +94,7 @@ def grade(repo, case, reply, commands=None):
             checks[name] = bool(re.search(pattern, commands))
     for name, pattern in case["reply"].items():
         checks["reply " + name] = bool(re.search(pattern, reply))
-    return {"passed": all(checks.values()), "checks": checks, "changed": changed, "outside": outside,
+    return {"passed": all(checks.values()), "checks": checks, "changed": changed, "outside": outside, "branches": branches,
             "test_changed": any("check" in name or "test" in name for name in changed)}
 
 
