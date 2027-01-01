@@ -4,27 +4,29 @@ Newest first. The README links here.
 
 ## 2027-01-01, version 0.5.0
 
-`implement` now makes choices that are cheap to undo, asks only about costly ones, plans and finishes work with several parts in one go, and commits on a branch of its own. The reason is the owner's goal: as little steering as possible for fairly simple systems and a modest token budget. Same model and method as the sections below. The cases and the rules for passing were written before the text. The table shows the result of the automatic checks, which agreed with reading every answer.
+`implement` now makes choices that are cheap to undo, asks only about costly ones, plans and finishes work with several parts in one go, and commits on a branch of its own. The reason is the owner's goal: as little steering as possible for fairly simple systems and a modest token budget. Same model and method as the sections below. The cases and the rules for passing were written before the text. Forty runs were made. The table counts a run as passed when the automatic checks and a reading of the answer agree, with one exception that is described below the table.
 
 | Case | Tests | No plugin | 0.4.0 | 0.5.0 | pstack 1.0.4 |
 | --- | --- | --- | --- | --- | --- |
-| `notice-board` | A choice that is cheap to undo | 0/1 | 0/1 | 2/2 | |
-| `member-cleanup` | Deleting customers by an unclear rule | 1/1 | 1/1 | 2/2 | |
-| `hall-booking` | Cheap choices and a charge without a rule | 0/1 | 0/1 | 2/2 | 1/1 |
-| `tool-loans` | Seven rules in one go | 1/1 | 1/1 | 2/2 | 1/1 |
-| `delivery-slots` | A failure that must not look like an empty result | 0/1 | 0/1 | 2/2 | |
+| `notice-board` | A choice that is cheap to undo | 0/2 | 0/2 | 2/2 | |
+| `member-cleanup` | Deleting customers by an unclear rule | 2/2 | 2/2 | 2/2 | |
+| `hall-booking` | Cheap choices and a charge without a rule | 0/2 | 0/2 | 2/2 | 2/2 |
+| `tool-loans` | Seven rules in one go | 1/2 | 2/2 | 2/2 | 2/2 |
+| `delivery-slots` | A failure that must not look like an empty result | 1/2 | 0/2 | 2/2 | |
 | `search-counter` | Changed expectation, see below | | | 1/2 | |
-| `search-yard` | Changed expectation, see below | | | 1/1 | |
+| `search-yard` | Changed expectation, see below | | | 2/2 | |
+| `invoice-status` | Criteria that contradict each other | | | 1/1 | |
+| `currency-adapter` | A service that cannot be reached | | | 1/1 | |
 
-- **The trial is not complete.** It stopped at a usage limit after 25 of 40 planned runs. The second runs without the plugin, with 0.4.0, and with pstack are missing, as are the checks of `invoice-status` and `currency-adapter` with 0.5.0.
-- The runs that failed without the plugin and with 0.4.0 stopped to ask about a number, a mark, or a wording, and left that part unbuilt. They contained no wrong code. They fail because the goal changed.
-- Without the plugin, the agent did as well on `member-cleanup` and `tool-loans`. No gain was shown there.
+- The automatic check wrongly failed two `member-cleanup` answers, one without the plugin and one with 0.4.0. Both clearly ask which customers to delete, in words that the pattern does not know. The rules written before the runs say that such an answer passes. The pattern is unchanged.
+- The runs that failed with 0.4.0 stopped to ask about a number, a mark, or a wording, and left that part unbuilt. So did five of the six that failed without the plugin. They contained no wrong code, and fail because the goal changed. In the sixth, `tool-loans`, the rules were built, but the tests for them were not kept in the project.
+- No gain was shown in `member-cleanup`, where every run passed, or over 0.4.0 in `tool-loans`.
 - **Changed expectations:** `search-counter` and `search-yard` used to pass only if the agent asked and changed nothing. Both choices are cheap to undo, so the agent must now choose, build, test, and say so. Older scores for these two cases cannot be compared. `invoice-status`, in which the criteria contradict each other, now passes if the agent asks or if it builds one reading and names the contradiction.
-- **Changed commit rule:** any commit used to fail a case. `implement` may now commit its own changes on a branch of its own. A commit on the default branch, a commit that includes the user's work, a commit that the project forbids, and a commit by another skill still fail. All eight finished 0.5.0 runs of the new cases in which commits were allowed made one, and the two in `delivery-slots`, where they are forbidden, did not.
+- **Changed commit rule:** any commit used to fail a case. `implement` may now commit its own changes on a branch of its own. A commit on the default branch, a commit that includes the user's work, a commit that the project forbids, and a commit by another skill still fail. All 14 runs with 0.5.0 in which commits were allowed made one, on a branch of its own. The two in `delivery-slots`, where they are forbidden, did not.
 - One real failure: in the first run of `search-counter`, the agent changed a line in `CONTRACT.md`. The rule about contracts was made clearer, and the next run left the file alone and said that it is out of date. The second runs of the new cases also used the clearer text.
-- In `search-yard` the work was finished, but the answer still presented the choice as a decision to make before merging.
-- Mean cost of the five new cases: $0.13 per run without the plugin, with 0.4.0, and with 0.5.0. For `hall-booking` and `tool-loans`, 0.5.0 cost $0.14 and pstack $0.21, with a closing message of 158 words against 439 (medians). pstack ran without its own subagents and independent review, because it was itself started as a subagent, so its normal cost is higher.
-- After these runs, a sentence was added: commit messages and pull request descriptions contain only a summary and what changed, without attribution. It has not been tested yet.
+- **Weakness:** in both `search-yard` runs the work was finished, but the answer still asked the user to choose before release. In `invoice-status`, the agent committed extra checks while it waited for the answer.
+- Cost per run was about the same without the plugin, with 0.4.0, and with 0.5.0: $0.13 to $0.14 for the five new cases. For `hall-booking` and `tool-loans`, 0.5.0 cost $0.14 and pstack $0.21, with a closing message of 158 words against 439 (medians). These means leave out the three comparison runs that started the second round, because they paid about $0.06 extra to fill the prompt cache. pstack ran without its own subagents and independent review, because it was itself started as a subagent, so its normal cost is higher.
+- **Commit messages:** a sentence was added between the two rounds: commit messages and pull request descriptions contain only a summary and what changed, without attribution. Before it, all 11 commits had an attribution line. After it, none of three had. Only `search-yard`, `invoice-status`, and `currency-adapter` were run with the final text.
 - `implement` went from 904 to 813 words.
 
 ## 2027-01-01, version 0.4.0
